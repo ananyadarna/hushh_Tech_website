@@ -173,19 +173,28 @@ export const useHushhUserProfileLogic = () => {
     };
   }, [investorStatus, loading, stopTimer]);
 
-  useEffect(() => {
-    let active = true;
+ useEffect(() => {
+  let active = true;
 
-    fetchGoogleWalletAvailability().then((availability) => {
+  fetchGoogleWalletAvailability()
+    .then((availability) => {
       if (!active) return;
       setGoogleWalletSupported(availability.available);
       setGoogleWalletSupportMessage(availability.message);
+    })
+    // Gracefully handle wallet API failures so profile pages remain usable
+    .catch(() => {
+      if (!active) return;
+      setGoogleWalletSupported(false);
+      setGoogleWalletSupportMessage(
+        "Google Wallet is temporarily unavailable."
+      );
     });
 
-    return () => {
-      active = false;
-    };
-  }, []);
+  return () => {
+    active = false;
+  };
+}, []);
 
   // Field options for AI-generated profile editing
   const FIELD_OPTIONS: Record<string, { value: string; label: string }[]> = {
